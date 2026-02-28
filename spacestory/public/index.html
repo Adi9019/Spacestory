@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#03060F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Space Story">
+<meta name="description" content="Build amazing space stories with AI!">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>🚀 Space Story Builder!</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --star: #FFD93D;
+    --rocket: #FF6B35;
+    --glow: #00D4FF;
+    --alien: #7CFF6B;
+    --bg-deep: #03060F;
+    --card-border: rgba(0,212,255,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg-deep);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    color: white;
+    overflow-x: hidden;
+  }
+  .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .star { position: absolute; border-radius: 50%; background: white; animation: twinkle var(--d) ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: 0.1; } to { opacity: 1; } }
+  .nebula { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.12; pointer-events: none; z-index: 0; }
+  .nebula-1 { width: 500px; height: 500px; background: #0066FF; top: -100px; left: -100px; }
+  .nebula-2 { width: 400px; height: 400px; background: #FF00AA; bottom: -100px; right: -50px; }
+  .nebula-3 { width: 300px; height: 300px; background: #00FFCC; top: 40%; left: 40%; }
+
+  .wrapper { max-width: 780px; margin: 0 auto; padding: 24px 20px 80px; position: relative; z-index: 1; }
+
+  .header { text-align: center; margin-bottom: 28px; animation: fadeDown 0.8s ease; }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+  .rocket-icon { font-size: 56px; display: block; margin-bottom: 6px; animation: rocket-bob 2.5s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(255,107,53,0.8)); }
+  @keyframes rocket-bob { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-10px) rotate(5deg); } }
+  .header h1 { font-family: 'Orbitron', monospace; font-size: clamp(22px, 5vw, 40px); font-weight: 900; background: linear-gradient(135deg, var(--glow), var(--star), var(--rocket)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 2px; margin-bottom: 8px; }
+  .header p { font-size: 16px; color: rgba(255,255,255,0.55); font-weight: 700; }
+
+  .rules { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .rule-badge { background: rgba(0,212,255,0.1); border: 1.5px solid rgba(0,212,255,0.3); border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 800; color: var(--glow); }
+
+  .story-container { background: rgba(255,255,255,0.03); border: 1.5px solid var(--card-border); border-radius: 24px; padding: 24px; margin-bottom: 20px; min-height: 180px; backdrop-filter: blur(10px); }
+  .story-empty { text-align: center; color: rgba(255,255,255,0.25); font-size: 17px; font-weight: 700; padding: 36px 0; }
+  .story-empty span { font-size: 44px; display: block; margin-bottom: 10px; opacity: 0.4; }
+  .story-lines { display: flex; flex-direction: column; gap: 12px; }
+
+  .line { display: flex; gap: 10px; align-items: flex-start; animation: lineIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+  @keyframes lineIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+  .line-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; margin-top: 2px; }
+  .line-avatar.kid { background: linear-gradient(135deg, var(--star), var(--rocket)); }
+  .line-avatar.ai { background: linear-gradient(135deg, var(--glow), var(--alien)); }
+  .line-text { flex: 1; padding: 11px 15px; border-radius: 16px; font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .line-text.kid { background: rgba(255,217,61,0.12); border: 1.5px solid rgba(255,217,61,0.25); color: #FFF3B0; border-radius: 16px 16px 16px 4px; }
+  .line-text.ai { background: rgba(0,212,255,0.08); border: 1.5px solid rgba(0,212,255,0.2); color: #B0F0FF; border-radius: 16px 16px 4px 16px; }
+
+  .cliffhanger-banner { background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,0,128,0.2)); border: 2px solid rgba(255,107,53,0.5); border-radius: 14px; padding: 12px 18px; text-align: center; font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; color: var(--rocket); letter-spacing: 2px; animation: pulse 1.5s ease-in-out infinite; margin-top: 4px; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 10px rgba(255,107,53,0.3); } 50% { box-shadow: 0 0 30px rgba(255,107,53,0.7); } }
+
+  .input-area { background: rgba(255,255,255,0.03); border: 1.5px solid var(--card-border); border-radius: 24px; padding: 20px; backdrop-filter: blur(10px); }
+  .turn-indicator { font-size: 14px; font-weight: 800; color: var(--star); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .turn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--star); animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  textarea { width: 100%; background: rgba(255,255,255,0.06); border: 2px solid rgba(0,212,255,0.2); border-radius: 14px; padding: 14px; font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 700; color: white; resize: none; outline: none; transition: border-color 0.2s, box-shadow 0.2s; min-height: 76px; line-height: 1.5; -webkit-appearance: none; }
+  textarea:focus { border-color: var(--glow); box-shadow: 0 0 0 3px rgba(0,212,255,0.15); }
+  textarea::placeholder { color: rgba(255,255,255,0.2); font-weight: 700; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+  .send-btn { flex: 1; padding: 15px; background: linear-gradient(135deg, var(--glow), #0066FF); border: none; border-radius: 14px; font-family: 'Orbitron', monospace; font-size: 15px; font-weight: 700; color: white; cursor: pointer; letter-spacing: 1px; box-shadow: 0 4px 20px rgba(0,212,255,0.4); transition: transform 0.15s, box-shadow 0.15s; -webkit-appearance: none; }
+  .send-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .send-btn:active:not(:disabled) { transform: translateY(1px); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .reset-btn { padding: 15px 18px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.15); border-radius: 14px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; color: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.2s; -webkit-appearance: none; }
+  .reset-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+
+  .thinking { display: none; align-items: center; gap: 6px; color: var(--glow); font-size: 14px; font-weight: 800; padding: 8px 0 0; }
+  .thinking.show { display: flex; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--glow); animation: bounce 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-7px); } }
+
+  .line-counter { text-align: right; font-size: 12px; color: rgba(255,255,255,0.3); font-weight: 700; margin-top: 8px; }
+
+  .download-area { text-align: center; margin-top: 18px; display: none; }
+  .download-area.show { display: block; }
+  .download-btn { padding: 12px 26px; background: linear-gradient(135deg, var(--alien), #00AA55); border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; color: #003310; cursor: pointer; transition: transform 0.15s; }
+  .download-btn:hover { transform: scale(1.05); }
+
+  /* Install banner */
+  .install-banner { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(135deg, #0D1B3E, #1a0a3e); border-top: 1.5px solid rgba(0,212,255,0.3); padding: 16px 20px; z-index: 100; align-items: center; gap: 14px; backdrop-filter: blur(20px); }
+  .install-banner.show { display: flex; }
+  .install-banner .install-text { flex: 1; }
+  .install-banner .install-text strong { display: block; font-size: 15px; color: white; font-weight: 800; }
+  .install-banner .install-text span { font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 700; }
+  .install-btn { padding: 10px 18px; background: linear-gradient(135deg, var(--glow), #0066FF); border: none; border-radius: 10px; color: white; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .install-close { background: none; border: none; color: rgba(255,255,255,0.4); font-size: 20px; cursor: pointer; padding: 4px; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="nebula nebula-1"></div>
+<div class="nebula nebula-2"></div>
+<div class="nebula nebula-3"></div>
+
+<!-- Install to Home Screen banner -->
+<div class="install-banner" id="installBanner">
+  <span style="font-size:32px">🚀</span>
+  <div class="install-text">
+    <strong>Add to Home Screen!</strong>
+    <span>Use Space Story like a real app</span>
+  </div>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-close" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+</div>
+
+<div class="wrapper">
+  <div class="header">
+    <span class="rocket-icon">🚀</span>
+    <h1>SPACE STORY BUILDER</h1>
+    <p>You write one line... the AI writes the next! 🌟</p>
+  </div>
+
+  <div class="rules">
+    <span class="rule-badge">🛡️ Kid Safe</span>
+    <span class="rule-badge">🎭 Real Story</span>
+    <span class="rule-badge">⚡ Cliffhanger every 4 lines</span>
+    <span class="rule-badge">😮 Always Surprising</span>
+    <span class="rule-badge">🌌 Space Theme</span>
+  </div>
+
+  <div class="story-container" id="storyContainer">
+    <div class="story-empty" id="emptyMsg">
+      <span>🌌</span>
+      Your story starts here!<br>Write the first line below...
+    </div>
+    <div class="story-lines" id="storyLines"></div>
+  </div>
+
+  <div class="line-counter" id="lineCounter" style="display:none"></div>
+
+  <div class="input-area">
+    <div class="turn-indicator">
+      <div class="turn-dot"></div>
+      YOUR TURN, SPACE EXPLORER! ✍️
+    </div>
+    <textarea id="userInput" placeholder="Once upon a time, a small astronaut flew past the moon..." rows="2"></textarea>
+    <div class="thinking" id="thinking">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      AI is writing the next line...
+    </div>
+    <div class="btn-row">
+      <button class="send-btn" id="sendBtn" onclick="sendLine()">🚀 ADD MY LINE!</button>
+      <button class="reset-btn" onclick="resetStory()">🔄 New Story</button>
+    </div>
+  </div>
+
+  <div class="download-area" id="downloadArea">
+    <button class="download-btn" onclick="downloadStory()">📄 Save My Story!</button>
+  </div>
+</div>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${1.5+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    starsEl.appendChild(s);
+  }
+
+  // PWA Install
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').classList.add('show');
+  });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    }
+  });
+
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  // Story logic
+  let storyLines = [];
+  let isLoading = false;
+
+  async function sendLine() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+
+    isLoading = true;
+    input.value = '';
+    document.getElementById('sendBtn').disabled = true;
+
+    addLine('kid', text);
+    storyLines.push({ role: 'kid', text });
+
+    document.getElementById('thinking').classList.add('show');
+
+    try {
+      const res = await fetch('/api/story', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lines: storyLines })
+      });
+      const data = await res.json();
+      if (data.text) {
+        storyLines.push({ role: 'ai', text: data.text });
+        addLine('ai', data.text);
+        const aiCount = storyLines.filter(l => l.role === 'ai').length;
+        if (aiCount % 4 === 0) addCliffhangerBanner();
+      }
+    } catch (err) {
+      addLine('ai', 'Beep boop! The space signal got lost... try again! 🛸');
+    }
+
+    document.getElementById('thinking').classList.remove('show');
+    document.getElementById('sendBtn').disabled = false;
+    isLoading = false;
+    updateCounter();
+    if (storyLines.length >= 4) document.getElementById('downloadArea').classList.add('show');
+  }
+
+  function addLine(role, text) {
+    document.getElementById('emptyMsg').style.display = 'none';
+    const container = document.getElementById('storyLines');
+    const line = document.createElement('div');
+    line.className = 'line';
+    const avatar = document.createElement('div');
+    avatar.className = `line-avatar ${role}`;
+    avatar.textContent = role === 'kid' ? '👦' : '🤖';
+    const textEl = document.createElement('div');
+    textEl.className = `line-text ${role}`;
+    textEl.textContent = text;
+    line.appendChild(avatar);
+    line.appendChild(textEl);
+    container.appendChild(line);
+    line.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+
+  function addCliffhangerBanner() {
+    const container = document.getElementById('storyLines');
+    const banner = document.createElement('div');
+    banner.className = 'cliffhanger-banner';
+    banner.textContent = '⚡ TO BE CONTINUED... WHAT HAPPENS NEXT?! ⚡';
+    container.appendChild(banner);
+    banner.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+
+  function updateCounter() {
+    const el = document.getElementById('lineCounter');
+    el.style.display = 'block';
+    el.textContent = `📖 ${storyLines.length} lines written — keep going!`;
+  }
+
+  function resetStory() {
+    if (storyLines.length > 0 && !confirm('Start a brand new story? 🚀')) return;
+    storyLines = [];
+    document.getElementById('storyLines').innerHTML = '';
+    document.getElementById('emptyMsg').style.display = 'block';
+    document.getElementById('lineCounter').style.display = 'none';
+    document.getElementById('downloadArea').classList.remove('show');
+    document.getElementById('userInput').value = '';
+  }
+
+  function downloadStory() {
+    let text = '🚀 MY SPACE STORY 🚀\n========================\n\n';
+    for (const line of storyLines) {
+      text += `${line.role === 'kid' ? '👦 Me' : '🤖 AI'}: ${line.text}\n\n`;
+    }
+    text += '========================\nCreated with Space Story Builder! ⭐';
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'my-space-story.txt';
+    a.click();
+  }
+
+  document.getElementById('userInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendLine(); }
+  });
+</script>
+</body>
+</html>
